@@ -68,9 +68,61 @@ document.querySelectorAll('.myDiv').forEach(div => {
 
 
 
-document.getElementById("scrollButton").addEventListener("click", function() {
+const scrollBtn = document.getElementById("scrollButton");
+if (scrollBtn) {
+  scrollBtn.addEventListener("click", function() {
     document.getElementById("about").scrollIntoView({
       behavior: "smooth"
     });
   });
+}
+
+// --- Chatbot Functional Logic ---
+const chatbotToggler = document.querySelector('.chatbot-toggler');
+const chatBox = document.getElementById('chatBox');
+const optionBtns = document.querySelectorAll('.option-btn');
+
+if (chatbotToggler) {
+    chatbotToggler.addEventListener('click', () => {
+        document.body.classList.toggle('show-chatbot');
+    });
+}
+
+// Predefined FAQ Responses based on option keys
+const faqResponses = {
+    'about': 'This is CodeClutch, your one-stop platform for developer notes, previous year questions, and answers!',
+    'usage': 'You can explore developer roadmaps, previous year question papers, and download our app for easy access to all study materials.',
+    'contact': `If your issue is still not resolved, please contact us via email.<br><br><a href="mailto:arpitmaurya956@gmail.com" class="support-link" target="_blank"><i class="fa-solid fa-envelope"></i> Email Support</a>`
+};
+
+// Create a chat list element
+function createChatElement(message, className) {
+    const chatDiv = document.createElement('div');
+    chatDiv.classList.add('chat', className);
+    let chatContent = className === 'user' ? `<p></p>` : `<p></p>`;
+    chatDiv.innerHTML = chatContent;
+    chatDiv.querySelector('p').innerHTML = message;
+    return chatDiv;
+}
+
+// Handle Option Click
+if (optionBtns) {
+    optionBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const userMessage = btn.innerText;
+            const type = btn.getAttribute('data-type');
+            
+            // Append User Message to Chatbox
+            chatBox.appendChild(createChatElement(userMessage, 'user'));
+            chatBox.scrollTo(0, chatBox.scrollHeight);
+
+            // Simulate Bot typing delay
+            setTimeout(() => {
+                const botReply = faqResponses[type] || faqResponses['contact'];
+                chatBox.appendChild(createChatElement(botReply, 'bot'));
+                chatBox.scrollTo(0, chatBox.scrollHeight);
+            }, 600);
+        });
+    });
+}
   
