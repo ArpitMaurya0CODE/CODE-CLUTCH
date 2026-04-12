@@ -16,35 +16,100 @@
 /
 document.addEventListener('DOMContentLoaded', function () {
     
-    for (let i = 1; i <= 8; i++) {
-     
-      const semesterDiv = document.querySelector(`.Semester-${i}`);
-      
-      
-      if (semesterDiv) {
-       
-        semesterDiv.addEventListener('click', function () {
-         
-          const pyqSection = document.querySelector('.pyq');
-          const indexSection = document.querySelector('.index');
-          
-          
-          if (pyqSection) pyqSection.classList.remove('hide');
-          if (indexSection) indexSection.classList.add('hide');
+  // Razorpay API KEY
+  const RAZORPAY_KEY_ID = 'rzp_live_NXEQz4Mk51UmZX';
+
+  const paymentModalOverlay = document.getElementById('paymentModalOverlay');
+  const cancelPaymentBtn = document.getElementById('cancelPaymentBtn');
+  const payUnlockBtn = document.getElementById('payUnlockBtn');
+  const paymentErrorMsg = document.getElementById('paymentErrorMsg');
   
-          
-          for (let j = 1; j <= 8; j++) {
-            const containerDiv = document.querySelector(`.container-${j}`);
-            if (containerDiv) containerDiv.classList.add('hide');
-          }
-  
-          
-          const targetContainer = document.querySelector(`.container-${i}`);
-          if (targetContainer) targetContainer.classList.remove('hide');
-        });
-      }
+  let targetSemesterToOpen = null;
+
+  function showSemesterContent(i) {
+    const pyqSection = document.querySelector('.pyq');
+    const indexSection = document.querySelector('.index');
+    if (pyqSection) pyqSection.classList.remove('hide');
+    if (indexSection) indexSection.classList.add('hide');
+
+    for (let j = 1; j <= 8; j++) {
+      const containerDiv = document.querySelector(`.container-${j}`);
+      if (containerDiv) containerDiv.classList.add('hide');
     }
-  });
+
+    const targetContainer = document.querySelector(`.container-${i}`);
+    if (targetContainer) targetContainer.classList.remove('hide');
+  }
+
+  for (let i = 1; i <= 8; i++) {
+    const semesterDiv = document.querySelector(`.Semester-${i}`);
+    
+    if (semesterDiv) {
+      semesterDiv.addEventListener('click', function () {
+        // Check if unlocked
+        const isUnlocked = localStorage.getItem('codeclutch_unlocked') === 'true';
+        if (isUnlocked) {
+          showSemesterContent(i);
+          return;
+        }
+
+        // Track clicks
+        let clickCount = parseInt(localStorage.getItem('semester_click_count')) || 0;
+        
+        if (clickCount < 3) {
+          clickCount++;
+          localStorage.setItem('semester_click_count', clickCount);
+          showSemesterContent(i);
+        } else {
+          // Limit reached, show modal
+          targetSemesterToOpen = i;
+          paymentErrorMsg.style.display = 'none';
+          paymentModalOverlay.classList.add('show');
+        }
+      });
+    }
+  }
+
+  if (cancelPaymentBtn) {
+    cancelPaymentBtn.addEventListener('click', () => {
+      paymentModalOverlay.classList.remove('show');
+    });
+  }
+
+  if (payUnlockBtn) {
+    payUnlockBtn.addEventListener('click', () => {
+      const options = {
+        key: RAZORPAY_KEY_ID,
+        amount: 1000, // 10 INR in paise
+        currency: "INR",
+        name: "CODE Clutch",
+        description: "Unlock all semesters",
+        handler: function (response) {
+          if (response.razorpay_payment_id) {
+            // Payment success
+            localStorage.setItem('codeclutch_unlocked', 'true');
+            paymentModalOverlay.classList.remove('show');
+            if (targetSemesterToOpen !== null) {
+              showSemesterContent(targetSemesterToOpen);
+              targetSemesterToOpen = null;
+            } else {
+              showToast("Content unlocked successfully!");
+            }
+          }
+        },
+        theme: {
+          color: "#ffbc00"
+        }
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.on('payment.failed', function (response) {
+        paymentErrorMsg.style.display = 'block';
+      });
+      rzp.open();
+    });
+  }
+});
   
   
 

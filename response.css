@@ -779,3 +779,90 @@ body.show-chatbot .chatbot-window {
   }
 }
 
+/* --- Payment Modal Styles --- */
+.payment-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.payment-modal-overlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.payment-modal {
+  background: #fff;
+  width: 90%;
+  max-width: 400px;
+  border-radius: 20px;
+  padding: 30px 20px;
+  text-align: center;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  transform: translateY(20px) scale(0.95);
+  transition: all 0.3s ease;
+}
+
+.payment-modal-overlay.show .payment-modal {
+  transform: translateY(0) scale(1);
+}
+
+.payment-modal-header h3 {
+  font-size: 1.5rem;
+  color: #333;
+}
+
+.payment-modal-body p {
+  color: #666;
+  font-size: 1rem;
+  margin: 15px 0 25px;
+  line-height: 1.5;
+}
+
+.pay-btn {
+  background: #ffbc00;
+  color: #fff;
+  border: none;
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 1.1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s, transform 0.2s;
+  margin-bottom: 15px;
+}
+
+.pay-btn:hover {
+  background: #e6a800;
+  transform: translateY(-2px);
+}
+
+.pay-btn:active {
+  transform: translateY(0);
+}
+
+.cancel-btn {
+  background: transparent;
+  color: #888;
+  border: none;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.cancel-btn:hover {
+  color: #555;
+  text-decoration: underline;
+}
