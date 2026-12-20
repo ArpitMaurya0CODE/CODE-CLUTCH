@@ -2,7 +2,7 @@ name: Capture documentation previews
 on:
   push:
     branches: [docs/code-clutch-guide]
-    paths: [.github/workflows/docs-previews.yml]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -17,7 +17,7 @@ jobs:
         run: |
           mkdir previews
           for size in 1366,820 390,844; do
-            google-chrome --headless --disable-background-networking --host-resolver-rules='MAP * ~NOTFOUND' --hide-scrollbars --window-size="$size" --virtual-time-budget=2000 --screenshot="previews/home-$size.png" "file://$PWD/index.html"
+            google-chrome --headless --user-data-dir="$RUNNER_TEMP/preview-$size" --disable-background-networking --host-resolver-rules='MAP * ~NOTFOUND' --hide-scrollbars --window-size="$size" --virtual-time-budget=2000 --screenshot="previews/home-$size.png" "file://$PWD/index.html"
           done
       - uses: actions/upload-artifact@v4
         with:
